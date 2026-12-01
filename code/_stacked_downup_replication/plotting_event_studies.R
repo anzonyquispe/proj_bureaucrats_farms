@@ -564,6 +564,15 @@ event_cases <- list(
     pre = 5, post = 6, omitted = 0,
     ylim_original = c(-80, 50), ylim_rotated = c(-80, 50)
   ),
+  # Figure 3 of the paper: the population baseline above under the file name
+  # main.tex includes, with ggplot's default y-axis.
+  event_case(
+    id = "final_stacked_population_figure3",
+    csv_stem = "stacked_event_study_pop_5pre", model = "evreg1",
+    rows = 15:25, columns = c(3, 4, 19:29),
+    figure_base = "stacked_event_study_pop_m5_p6_omit0_rural_1",
+    pre = 5, post = 6, omitted = 0
+  ),
   # Ruling-coalition decomposition (_app_25): the coalition_ac == 1
   # interaction terms, laid out like the rice moderator above. Its evreg1 is
   # Figure 3 itself, so it is not plotted again.
@@ -1034,6 +1043,7 @@ production_main_case_ids <- c(
   "final_stacked_area_rice",
   "final_stacked_population_baseline",
   "final_stacked_population_rice",
+  "final_stacked_population_figure3",
   "coalition_population_coalition",
   "final_politician_fe03_baseline",
   "final_politician_fe03_rice"

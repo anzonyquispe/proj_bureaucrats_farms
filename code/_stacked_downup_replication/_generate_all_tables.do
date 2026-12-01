@@ -261,7 +261,7 @@ esttab evreg1 using "${tables}/main_event_study.tex", ///
     star(* 0.10 ** 0.05 *** 0.01) ///
     order(*relative*) ///
 	keep( *aux#1.treat wind_direction av_wind_speed) ///
-    varlabels(1.relative_year_bin_aux#1.treat "Relative Period = -5 \$\times\$ Down\$>\$Up" 2.relative_year_bin_aux#1.treat "Relative Period = -4 \$\times\$ Down\$>\$Up" 3.relative_year_bin_aux#1.treat "Relative Period = -3 \$\times\$ Down\$>\$Up" 4.relative_year_bin_aux#1.treat "Relative Period = -2 \$\times\$ Down\$>\$Up" 5.relative_year_bin_aux#1.treat "Relative Period = -1 \$\times\$ Down\$>\$Up" 7.relative_year_bin_aux#1.treat "Relative Period = 1 \$\times\$ Down\$>\$Up" 8.relative_year_bin_aux#1.treat "Relative Period = 2 \$\times\$ Down\$>\$Up" 9.relative_year_bin_aux#1.treat "Relative Period = 3 \$\times\$ Down\$>\$Up"  10.relative_year_bin_aux#1.treat "Relative Period = 4 \$\times\$ Down\$>\$Up" 11.relative_year_bin_aux#1.treat "Relative Period = 5 \$\times\$ Down\$>\$Up" 12.relative_year_bin_aux#1.treat "Relative Period = 6 \$\times\$ Down\$>\$Up" wind_direction "Wind Direction" av_wind_speed "Av. Wind Speed" ) ///
+    varlabels(1.relative_year_bin_aux#1.treat "Relative Period = -5 \$\times\$ Down\$>\$Up" 2.relative_year_bin_aux#1.treat "Relative Period = -4 \$\times\$ Down\$>\$Up" 3.relative_year_bin_aux#1.treat "Relative Period = -3 \$\times\$ Down\$>\$Up" 4.relative_year_bin_aux#1.treat "Relative Period = -2 \$\times\$ Down\$>\$Up" 5.relative_year_bin_aux#1.treat "Relative Period = -1 \$\times\$ Down\$>\$Up" 7.relative_year_bin_aux#1.treat "Relative Period = 1 \$\times\$ Down\$>\$Up" 8.relative_year_bin_aux#1.treat "Relative Period = 2 \$\times\$ Down\$>\$Up" 9.relative_year_bin_aux#1.treat "Relative Period = 3 \$\times\$ Down\$>\$Up"  10.relative_year_bin_aux#1.treat "Relative Period = 4 \$\times\$ Down\$>\$Up" 11.relative_year_bin_aux#1.treat "Relative Period = 5 \$\times\$ Down\$>\$Up" 12.relative_year_bin_aux#1.treat "Relative Period = 6 \$\times\$ Down\$>\$Up" wind_direction "Wind Direction" av_wind_speed "Average Wind Speed" ) ///
     stats(N acq gridfe acmonthfe ymean_clean, ///
           fmt(%12.0fc %12.0fc %s %s %s) ///
           labels("Observations" "N Assembly Constituencies" ///
@@ -276,7 +276,7 @@ esttab evreg1 using "${tables}/main_event_study.tex", ///
             "\begin{tabular}{l*{1}{c}}" ///
             "\hline" ///
             "            & \multicolumn{1}{c}{(1)}             \\" ///
-            "            & \multicolumn{1}{c}{Number of Fires (in 1,000 units)} \\ \hline") ///
+            "            & \multicolumn{1}{c}{Number of Fires (per 1,000 units)} \\ \hline") ///
     posthead("") ///
     postfoot("\hline" "\end{tabular}" "}")
 
@@ -300,7 +300,7 @@ esttab evreg1 using "${tables}/polischar_event_study.tex", ///
     star(* 0.10 ** 0.05 *** 0.01) ///
     order(*relative*) ///
     keep( *aux#1.treat wind_direction av_wind_speed) ///
-    varlabels(1.relative_year_bin_aux#1.treat "Relative Period = -5 \$\times\$ Agricultural Politician" 2.relative_year_bin_aux#1.treat "Relative Period = -4 \$\times\$ Agricultural Politician" 3.relative_year_bin_aux#1.treat "Relative Period = -3 \$\times\$ Agricultural Politician" 4.relative_year_bin_aux#1.treat "Relative Period = -2 \$\times\$ Agricultural Politician" 6.relative_year_bin_aux#1.treat "Relative Period = 0 \$\times\$ Agricultural Politician" 7.relative_year_bin_aux#1.treat "Relative Period = 1 \$\times\$ Agricultural Politician" 8.relative_year_bin_aux#1.treat "Relative Period = 2 \$\times\$ Agricultural Politician" 9.relative_year_bin_aux#1.treat "Relative Period = 3 \$\times\$ Agricultural Politician" 10.relative_year_bin_aux#1.treat "Relative Period = 4 \$\times\$ Agricultural Politician" wind_direction "Wind Direction" av_wind_speed "Av. Wind Speed" ) ///
+    varlabels(1.relative_year_bin_aux#1.treat "Relative Period = -5 \$\times\$ Switch Agric" 2.relative_year_bin_aux#1.treat "Relative Period = -4 \$\times\$ Switch Agric" 3.relative_year_bin_aux#1.treat "Relative Period = -3 \$\times\$ Switch Agric" 4.relative_year_bin_aux#1.treat "Relative Period = -2 \$\times\$ Switch Agric" 6.relative_year_bin_aux#1.treat "Relative Period = 0 \$\times\$ Switch Agric" 7.relative_year_bin_aux#1.treat "Relative Period = 1 \$\times\$ Switch Agric" 8.relative_year_bin_aux#1.treat "Relative Period = 2 \$\times\$ Switch Agric" 9.relative_year_bin_aux#1.treat "Relative Period = 3 \$\times\$ Switch Agric" 10.relative_year_bin_aux#1.treat "Relative Period = 4 \$\times\$ Switch Agric" wind_direction "Wind Direction" av_wind_speed "Av. Wind Speed" ) ///
     stats(N acq gridfe provtrend eventfe ymean_clean, ///
           fmt(%12.0fc %12.0fc %s %s %s %s) ///
           labels("Observations" "N Assembly Constituencies" ///
@@ -398,7 +398,7 @@ esttab eq1 eq2 eq3 eq4 using "${tables}/main_did_downup_ac${sample}_rural_acpop$
             "\begin{tabular}{l*{4}{c}}" ///
             "\hline" ///
             "            &\multicolumn{1}{c}{(1)}         &\multicolumn{1}{c}{(2)}         &\multicolumn{1}{c}{(3)}         &\multicolumn{1}{c}{(4)}             \\" ///
-            "            & \multicolumn{4}{c}{Number of Fires (in 1,000 units)} \\ \hline") ///
+            "            & \multicolumn{4}{c}{Number of Fires (per 1,000 units)} \\ \hline") ///
     posthead("") ///
     postfoot("\hline" "\end{tabular}" "}")
 
@@ -442,7 +442,7 @@ else {
                 "\begin{tabular}{l*{4}{c}}" ///
                 "\hline" ///
                 " & (1) & (2) & (3) & (4) \\" ///
-                " & \multicolumn{4}{c}{Number of Fires (in 1,000 units)} \\ \hline") ///
+                " & \multicolumn{4}{c}{Number of Fires (per 1,000 units)} \\ \hline") ///
         posthead("") ///
         postfoot("\hline" "\end{tabular}" "}")
 
@@ -551,8 +551,8 @@ esttab evreg1 evreg2 evreg3 evreg4 evreg5 evreg6 evreg7 evreg8 ///
           fmt(%12.0fc %12.0fc %s %s %s %s %s) ///
           labels("Observations" "N Assembly Constituencies" ///
                  "Grid \$\times\$ Cohort FE" "Relative Time \$\times\$ Cohort FE" ///
-                 "Province Trend \$\times\$ Cohort FE" ///
-                 "Mean DV" "Mean DV2 (Down\$>\$Up=1)")) ///
+                 "Province Trend \$\times\$ Cohort" ///
+                 "Mean DV" "Mean DV (Down\$>\$Up=1)")) ///
     nomtitles nonumbers collabels(none) nobaselevels noobs ///
     prehead("") posthead("") ///
     prefoot("\hline") ///
@@ -623,9 +623,8 @@ esttab evreg1 evreg2 evreg3 evreg4 evreg5 evreg6 evreg7 evreg8 ///
             "\def\sym#1{\ifmmode^{#1}\else\(^{#1}\)\fi}" ///
             "\begin{tabular}{l*{8}{c}}" ///
             "\hline" ///
-            "            & \multicolumn{8}{c}{Number of Fires (in 1,000 units)} \\" ///
-            "            & \multicolumn{4}{c}{Without Downwind Interaction} & \multicolumn{4}{c}{With Downwind Interaction} \\" ///
-            "            & (1) & (2) & (3) & (4) & (5) & (6) & (7) & (8) \\ \hline") ///
+            " & (1) & (2) & (3) & (4) & (5) & (6) & (7) & (8) \\" ///
+            "            & \multicolumn{8}{c}{Number of Fires (per 1,000 units)} \\ \hline") ///
     posthead("\multicolumn{9}{l}{\textbf{Panel A: Estimated Coefficients}} \\ \hline") ///
     prefoot("") postfoot("")
 
@@ -662,8 +661,8 @@ esttab evreg1 evreg2 evreg3 evreg4 evreg5 evreg6 evreg7 evreg8 ///
           fmt(%12.0fc %12.0fc %s %s %s %s %s) ///
           labels("Observations" "N Assembly Constituencies" ///
                  "Grid \$\times\$ Cohort FE" "Relative Time \$\times\$ Cohort FE" ///
-                 "Province Trend \$\times\$ Cohort FE" ///
-                 "Mean DV" "Mean DV2 (Down\$>\$Up=1)")) ///
+                 "Province Trend \$\times\$ Cohort" ///
+                 "Mean DV" "Mean DV (Down\$>\$Up=1)")) ///
     nomtitles nonumbers collabels(none) nobaselevels noobs ///
     prehead("") posthead("") ///
     prefoot("\hline") ///
@@ -690,7 +689,7 @@ esttab eq1 eq2 eq3 ///
     stats(N acq gridfe acmonthfe ymean_clean, ///
           fmt(%12.0fc %12.0fc %s %s %s) ///
           labels("Observations" "N Assembly Constituencies" ///
-                 "Grid FE \$\times\$ Cohort" ///
+                 "Grid \$\times\$ Cohort FE" ///
                  "Assembly \$\times\$ Month-Year \$\times\$ Cohort FE" ///
                  "Mean DV")) ///
     nomtitles nonumbers ///
@@ -699,7 +698,7 @@ esttab eq1 eq2 eq3 ///
     prehead("\begin{tabular}{lccc}" ///
             "\tabularnewline \hline" ///
             "& (1) & (2) & (3)\\" ///
-            "& Any Fire & Log (N) Fires & Mean Brightness\\" ///
+            "& Any Fire & Log (N+1) Fires & Mean Brightness\\" ///
             "\hline") ///
     posthead("") ///
     prefoot("\hline") ///
@@ -903,21 +902,20 @@ est clear
 estread using "${tables}/_app_6_main_did_treat_definition${sample}_rural_acpop${ster_suffix}.ster"
 _strip_zeros_stats, models(eq1 eq2 eq3 eq4 eq5 eq6 eq7) stats(ymean)
 
-* Exclude eq2: the downup_ac area treatment is no longer reported here.
-esttab eq1 eq3 eq6 eq5 eq7 using ///
+* Exclude eq2 (area treatment) and eq7 (rice interaction): Table B.5 reports columns 1-4.
+esttab eq1 eq3 eq6 eq5 using ///
     "${tables}/_app_6_main_did_treat_definition${sample}_rural_acpop${ster_suffix}.tex", ///
     replace cells(b(fmt(4) star) se(par fmt(4))) ///
     star(* 0.10 ** 0.05 *** 0.01) ///
     rename(1.downup_ac_pop downup_ac_pop) ///
     keep(downup_ac_pop downup_1sd_pop down_percent ///
-         downup_diff_percent_pop 1.downup_ac_pop#1.rice_prod_aclvl_ahigh) ///
+         downup_diff_percent_pop) ///
     order(downup_ac_pop downup_1sd_pop down_percent ///
-          downup_diff_percent_pop 1.downup_ac_pop#1.rice_prod_aclvl_ahigh) ///
-    varlabels(downup_ac_pop "Down\$>\$Up (Pop)" ///
+          downup_diff_percent_pop) ///
+    varlabels(downup_ac_pop "Down\$>\$Up" ///
               downup_1sd_pop "Down\$>\$Up by 1std" ///
               down_percent "Downwind over total Population" ///
-              downup_diff_percent_pop "Down-Up Percent" ///
-              1.downup_ac_pop#1.rice_prod_aclvl_ahigh "Down\$>\$Up (Pop) \$\times\$ Above Median Rice Production") ///
+              downup_diff_percent_pop "Down-Up Percent") ///
     stats(N acq gridfe acmonthfe ymean_clean, ///
           fmt(%12.0fc %12.0fc %s %s %s) ///
           labels("Observations" "N Assembly Constituencies" ///
@@ -925,10 +923,10 @@ esttab eq1 eq3 eq6 eq5 eq7 using ///
                  "Assembly \$\times\$ Month-Year \$\times\$ Cohort FE" ///
                  "Mean DV")) ///
     nomtitles nonumbers collabels(none) nobaselevels ///
-    prehead("\begin{tabular}{lccccc}" ///
+    prehead("\begin{tabular}{lcccc}" ///
              "\hline" ///
-             "& (1) & (2) & (3) & (4) & (5)\\" ///
-             "& \multicolumn{5}{c}{Number of Fires (in 1,000 units) }\\" ///
+             "& (1) & (2) & (3) & (4) \\" ///
+             "& \multicolumn{4}{c}{Number of Fires (per 1,000 units) }\\" ///
             "\hline") ///
     posthead("") prefoot("\hline") ///
     postfoot("\hline" "\end{tabular}")

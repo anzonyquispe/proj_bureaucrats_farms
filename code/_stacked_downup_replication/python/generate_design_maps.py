@@ -8,12 +8,11 @@ from pathlib import Path
 
 import geopandas as gpd
 import matplotlib.image as mpimg
-import matplotlib.offsetbox as offsetbox
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyArrowPatch, Rectangle
-import numpy as np
 import pandas as pd
-from shapely.geometry import LineString, Point, Polygon
+from shapely.geometry import LineString
+from shapely.ops import split, unary_union
 
 
 def parse_args() -> argparse.Namespace:
@@ -62,10 +61,22 @@ def read_inputs(root: Path, shared: Path, sample: str):
         root / "data" / "input" / "ac_boundaries" / "Constituencies_Boundaries_Post_2008.shp",
         shared / "data" / "input" / "ac_boundaries" / "Constituencies_Boundaries_Post_2008.shp",
     ]
+    # Only map_grids.png needs the boundaries; the other maps run without them.
     boundary_path = next((path for path in boundary_candidates if path.exists()), None)
-    if boundary_path is None:
-        raise FileNotFoundError("Constituencies_Boundaries_Post_2008.shp was not found")
-    return intermediate, data, grid, acs, gpd.read_file(boundary_path)
+    boundaries = gpd.read_file(boundary_path) if boundary_path else None
+    return intermediate, data, grid, acs, boundaries
+
+
+def merge_grid_ids(intermediate: Path, sample: str, ac_id: int, year: int, month: int) -> pd.Series:
+    """Grids of one AC-month in 0_master_merge_data_gen, the file the original maps used."""
+    chunks = pd.read_csv(
+        require(intermediate / f"0_master_merge_data_gen{sample}.csv"),
+        usecols=["unique_small_grid_id", "ac_uq_id", "year", "month"],
+        chunksize=5_000_000,
+    )
+    ids = [c.loc[c.ac_uq_id.eq(ac_id) & c.year.eq(year) & c.month.eq(month), "unique_small_grid_id"]
+           for c in chunks]
+    return pd.concat(ids).drop_duplicates()
 
 
 def map_grids(figures: Path, grid: gpd.GeoDataFrame, acs: gpd.GeoDataFrame,
@@ -100,13 +111,10 @@ def map_grids(figures: Path, grid: gpd.GeoDataFrame, acs: gpd.GeoDataFrame,
     plt.close(fig)
 
 
-def radius_map(figures: Path, data: pd.DataFrame, grid: gpd.GeoDataFrame,
+def radius_map(figures: Path, ids: pd.Series, grid: gpd.GeoDataFrame,
                acs: gpd.GeoDataFrame) -> None:
+    # ids: grids of AC 61 in Dec 2020 from merge_grid_ids (0_master_dataset adds grid 7351).
     ac_id = 61
-    ids = data.loc[
-        data.ac_uq_id.eq(ac_id) & data.year.eq(2020) & data.month.eq(12),
-        "unique_small_grid_id",
-    ].drop_duplicates()
     selected = gpd.GeoDataFrame(
         pd.DataFrame({"unique_small_grid_id": ids}).merge(grid),
         geometry="geometry",
@@ -145,73 +153,40 @@ def time_map(data: pd.DataFrame, grid: gpd.GeoDataFrame, figures: Path,
     plt.close(fig)
 
 
-def make_line(center: Point, bounds) -> LineString:
-    xmin, ymin, xmax, ymax = bounds
-    length = max(xmax - xmin, ymax - ymin) * 2
-    return LineString([
-        (center.x - length / 2, center.y - length / 2),
-        (center.x + length / 2, center.y + length / 2),
-    ])
+# Figure 2 panels A-C: port of 32_Map_population.ipynb cells 33-35 (AC 912 in the
+# _0_2_2 AC shapefile, fire grids 7289 and 5818), using 2010 grid population instead of
+# the GPW 2015 raster. A grid split by the wind line gives each side its area share.
+PANELS = [
+    # file, fire grid, downwind side of y = x + c, arrow (dx, dy), arrow start offset,
+    # fraction (x, y_num, line x-range, y_line, y_den)
+    ("panel_A_downwind.png", 7289, "below", (1, -1), (-0.015, 0.015), (0.45, 0.15, (0.4, 0.5), 0.08, 0.055)),
+    ("panel_B_downwind.png", 5818, "below", (1, -1), (-0.015, 0.015), (0.5, -0.015, (0.46, 0.54), -0.085, -0.10)),
+    ("panel_C_upwind.png", 5818, "above", (-1, 1), (0.015, -0.015), (0.5, -0.015, (0.46, 0.54), -0.085, -0.10)),
+]
 
 
-def halfplane(line: LineString, below: bool) -> Polygon:
-    (x1, y1), (x2, y2) = line.coords[0], line.coords[-1]
-    normal = np.array([-(y2 - y1), x2 - x1], float)
-    normal /= np.linalg.norm(normal)
-    if below:
-        normal *= -1
-    scale = (max(abs(x1), abs(y1), abs(x2), abs(y2)) + 1) * 50
-    p1, p2 = np.array([x1, y1]), np.array([x2, y2])
-    return Polygon([p1, p2, p2 + normal * scale, p1 + normal * scale]).buffer(0)
+def treatment_panels(intermediate: Path, shared: Path, figures: Path, grid: gpd.GeoDataFrame) -> None:
+    acs = gpd.read_file(require(intermediate / "_0_2_2_final_ac_rural_clean_from_finalver15_only_polygon.shp"))
+    acs["geometry"] = acs.geometry.buffer(0)
+    polygon = acs.loc[acs.ac_uq_id.eq(912)]
+    if polygon.empty:
+        raise ValueError("AC 912, used by the original panels, is absent")
+    # Grids whose largest area share lies in AC 912 (notebook cell 8).
+    near = grid.loc[grid.intersects(polygon.union_all())].copy()
+    near["area_grid"] = near.to_crs(7755).area
+    pieces = gpd.overlay(near, acs[["ac_uq_id", "geometry"]])
+    pieces["share"] = pieces.to_crs(7755).area / pieces["area_grid"]
+    best = pieces.loc[pieces.groupby("unique_small_grid_id")["share"].idxmax()]
+    ids = best.loc[best.ac_uq_id.eq(912), "unique_small_grid_id"]
+    cells = near.loc[near.unique_small_grid_id.isin(ids)].copy()
 
+    population = pd.read_parquet(require(intermediate / "small_grid_population_2010.parquet"),
+                                 columns=["unique_small_grid_id", "population_2010"])
+    pop = near.merge(population, on="unique_small_grid_id", how="left")
+    pop["population_2010"] = pop["population_2010"].fillna(0)
+    cells = cells.merge(population, on="unique_small_grid_id", how="left")
+    cells["label"] = (cells["population_2010"].fillna(0) / 1000).round(0)
 
-def sample_region(region, count: int, rng: np.random.Generator) -> np.ndarray:
-    if region.is_empty or region.area <= 0:
-        raise ValueError("Treatment-panel population target is infeasible")
-    minx, miny, maxx, maxy = region.bounds
-    points: list[tuple[float, float]] = []
-    attempts = 0
-    while len(points) < count and attempts < 200_000:
-        point = Point(rng.uniform(minx, maxx), rng.uniform(miny, maxy))
-        if region.contains(point):
-            points.append((point.x, point.y))
-        attempts += 1
-    if len(points) != count:
-        raise RuntimeError("Could not place the fixed treatment-panel population")
-    return np.asarray(points)
-
-
-def treatment_panels(intermediate: Path, shared: Path, figures: Path,
-                     data: pd.DataFrame, grid: gpd.GeoDataFrame,
-                     acs: gpd.GeoDataFrame) -> None:
-    ids = data.loc[
-        data.ac_uq_id.eq(61) & data.year.eq(2020) & data.month.eq(12),
-        "unique_small_grid_id",
-    ].drop_duplicates()
-    cells = gpd.GeoDataFrame(
-        pd.DataFrame({"unique_small_grid_id": ids}).merge(grid),
-        geometry="geometry",
-        crs=grid.crs,
-    )
-    boundary = acs.loc[acs.ac_uq_id.eq(780)]
-    fire_a = cells.loc[cells.unique_small_grid_id.eq(42175)]
-    fire_b = cells.loc[cells.unique_small_grid_id.eq(39875)]
-    if boundary.empty or fire_a.empty or fire_b.empty:
-        raise ValueError("Original treatment-panel AC/fire-grid IDs are absent")
-    center_a = fire_a.geometry.centroid.iloc[0]
-    center_b = fire_b.geometry.centroid.iloc[0]
-    line_a = make_line(center_a, boundary.total_bounds)
-    line_b = make_line(center_b, boundary.total_bounds)
-    a_below = halfplane(line_a, True)
-    b_below = halfplane(line_b, True)
-    universe = cells.geometry.union_all() if hasattr(cells.geometry, "union_all") else cells.geometry.unary_union
-    rng = np.random.default_rng(11)
-    both = sample_region(universe.intersection(a_below).intersection(b_below), 10, rng)
-    between = sample_region(universe.intersection(a_below).difference(b_below), 3, rng)
-    above = sample_region(universe.difference(a_below.union(b_below)), 4, rng)
-    population = np.vstack([both, between, above])
-    flags_a = np.array([True] * 13 + [False] * 4)
-    flags_b = np.array([True] * 10 + [False] * 7)
     fire_candidates = [
         intermediate / "fire.png",
         shared / "proj_downwind" / "tex" / "paper" / "figures" / "fire.png",
@@ -219,41 +194,53 @@ def treatment_panels(intermediate: Path, shared: Path, figures: Path,
     fire_path = next((path for path in fire_candidates if path.exists()), None)
     if fire_path is None:
         raise FileNotFoundError("fire.png was not found")
-    fire_icon = mpimg.imread(fire_path)
+    fire_img = mpimg.imread(fire_path)
 
-    def plot(line, center, below, flags, filename):
-        down = halfplane(line, below)
-        shade = cells.geometry.apply(
-            lambda geometry: geometry.intersection(down).area / geometry.area > 0.5
-            if geometry.area else False
-        )
-        fig, ax = plt.subplots(figsize=(10, 10))
-        cells.boundary.plot(ax=ax, color="black", linewidth=0.3)
-        cells.loc[shade].plot(ax=ax, color="pink", alpha=0.6, antialiased=False)
-        boundary.boundary.plot(ax=ax, color="blue", linewidth=1.5)
-        ax.scatter(population[flags, 0], population[flags, 1], s=130, color="black",
-                   edgecolor="white", linewidth=0.7, zorder=8)
-        ax.scatter(population[~flags, 0], population[~flags, 1], s=130,
-                   facecolor="white", edgecolor="black", linewidth=2.1, zorder=8)
-        icon = offsetbox.OffsetImage(fire_icon, zoom=0.015)
-        ax.add_artist(offsetbox.AnnotationBbox(icon, (center.x, center.y + 0.005), frameon=False))
-        (x1, y1), (x2, y2) = line.coords[0], line.coords[-1]
-        normal = np.array([-(y2 - y1), x2 - x1], float)
-        normal /= np.linalg.norm(normal)
-        if below:
-            normal *= -1
-        span = max(boundary.total_bounds[2:] - boundary.total_bounds[:2])
-        head = np.array([center.x, center.y])
-        tail = head - normal * span * 0.12
-        ax.add_patch(FancyArrowPatch(tail, head, arrowstyle="-|>", color="blue",
-                                     lw=4, mutation_scale=22))
+    poly = polygon.union_all()
+    minx, miny, maxx, maxy = poly.bounds
+    extend = (maxx - minx) + (maxy - miny)
+    for filename, fire_id, side, (dx, dy), (ox, oy), (fx, y_num, line_x, y_line, y_den) in PANELS:
+        center = cells.loc[cells.unique_small_grid_id.eq(fire_id)].geometry.centroid.iloc[0]
+        cp = center.y - center.x
+        line = LineString([(minx - extend, minx - extend + cp), (maxx + extend, maxx + extend + cp)])
+        down, up = [], []
+        for part in split(poly, line).geoms:
+            rp = part.representative_point()
+            is_down = rp.y < rp.x + cp if side == "below" else rp.y > rp.x + cp
+            (down if is_down else up).append(part)
+        sides = gpd.GeoDataFrame({"side": ["down", "up"]},
+                                 geometry=[unary_union(down), unary_union(up)], crs=polygon.crs)
+        # Population of each side: 2010 grid population times the grid's area share on that side.
+        inter = gpd.overlay(pop[["unique_small_grid_id", "population_2010", "geometry"]], sides)
+        inter["share"] = inter.to_crs(7755).area / inter["unique_small_grid_id"].map(
+            near.set_index("unique_small_grid_id")["area_grid"])
+        totals = (inter["population_2010"] * inter["share"]).groupby(inter["side"]).sum()
+        num = round(totals.get("down", 0) / 1000, 0)
+        den = round(totals.get("up", 0) / 1000, 0)
+
+        fig, ax = plt.subplots(figsize=(8, 6))
+        sides[sides.side == "down"].plot(ax=ax, color="lightcoral", alpha=0.6)
+        sides[sides.side == "up"].plot(ax=ax, color="lightblue", alpha=0.6)
+        cells.boundary.plot(ax=ax, color="black", linewidth=0.5)
+        polygon.plot(ax=ax, color="none", edgecolor="black", linewidth=1.5)
+        size = 0.005
+        ax.imshow(fire_img, extent=[center.x - size, center.x + size, center.y - size, center.y + size],
+                  aspect="auto", zorder=9)
+        ax.arrow(center.x + ox, center.y + oy, dx * 0.01, dy * 0.01,
+                 head_width=0.005, head_length=0.005, fc="black", ec="black", zorder=11)
         ax.axis("off")
-        fig.savefig(figures / filename, dpi=300, bbox_inches="tight")
+        for _, row in cells.iterrows():
+            c = row.geometry.centroid
+            ax.text(c.x, c.y, f"{row['label']:.0f}", fontsize=8, ha="center", va="center",
+                    color="black", fontweight="bold")
+        ax.text(fx, y_num, f"{num:,.0f}", transform=ax.transAxes, ha="center", va="top",
+                fontsize=24, color="lightcoral", clip_on=False)
+        ax.plot(line_x, [y_line, y_line],
+                transform=ax.transAxes, color="black", lw=1.5, clip_on=False)
+        ax.text(fx, y_den, f"{den:,.0f}", transform=ax.transAxes, ha="center", va="top",
+                fontsize=24, color="lightblue", clip_on=False)
+        fig.savefig(figures / filename, bbox_inches="tight", dpi=300)
         plt.close(fig)
-
-    plot(line_a, center_a, True, flags_a, "panel_A_downwind.png")
-    plot(line_b, center_b, True, flags_b, "panel_B_downwind.png")
-    plot(line_b, center_b, False, ~flags_b, "panel_C_upwind.png")
 
 
 def main() -> None:
@@ -264,12 +251,30 @@ def main() -> None:
     intermediate, data, grid, acs, boundaries = read_inputs(
         options.root, shared, options.sample
     )
-    map_grids(figures, grid, acs, boundaries)
-    radius_map(figures, data, grid, acs)
-    time_map(data, grid, figures, 3, "March 2013", "march2013_plot.png")
-    time_map(data, grid, figures, 10, "October 2013", "october2013_plot.png")
-    treatment_panels(intermediate, shared, figures, data, grid, acs)
-    print("Generated active design maps and treatment-illustration panels.")
+    radius_ids = merge_grid_ids(intermediate, options.sample, 61, 2020, 12)
+
+    def grid_overview() -> None:
+        if boundaries is None:
+            raise FileNotFoundError("Constituencies_Boundaries_Post_2008.shp was not found")
+        map_grids(figures, grid, acs, boundaries)
+
+    jobs = [
+        ("acs_grids_radius12km.png", lambda: radius_map(figures, radius_ids, grid, acs)),
+        ("march2013_plot.png", lambda: time_map(data, grid, figures, 3, "March 2013", "march2013_plot.png")),
+        ("october2013_plot.png", lambda: time_map(data, grid, figures, 10, "October 2013", "october2013_plot.png")),
+        ("map_grids.png", grid_overview),
+        ("panel_A/B/C", lambda: treatment_panels(intermediate, shared, figures, grid)),
+    ]
+    # Run every map; report the ones that failed at the end so the job still fails.
+    failed = []
+    for name, job in jobs:
+        try:
+            job()
+            print(f"Generated {name}")
+        except Exception as error:  # noqa: BLE001
+            failed.append(f"{name}: {error}")
+    if failed:
+        raise SystemExit("Not generated:\n  " + "\n  ".join(failed))
 
 
 if __name__ == "__main__":

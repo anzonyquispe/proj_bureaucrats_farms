@@ -2,9 +2,8 @@
 \def\sym#1{\ifmmode^{#1}\else\(^{#1}\)\fi}
 \begin{tabular}{l*{8}{c}}
 \hline
-            & \multicolumn{8}{c}{Number of Fires (in 1,000 units)} \\
-            & \multicolumn{4}{c}{Without Downwind Interaction} & \multicolumn{4}{c}{With Downwind Interaction} \\
-            & (1) & (2) & (3) & (4) & (5) & (6) & (7) & (8) \\ \hline
+ & (1) & (2) & (3) & (4) & (5) & (6) & (7) & (8) \\
+            & \multicolumn{8}{c}{Number of Fires (per 1,000 units)} \\ \hline
 \multicolumn{9}{l}{\textbf{Panel A: Estimated Coefficients}} \\ \hline
 (1) Post $\times$ Switch Agric&      79.200\sym{**} &      29.898\sym{***}&      12.465\sym{***}&      12.483\sym{***}&      78.536\sym{**} &      29.106\sym{***}&      10.929\sym{*}  &      10.964\sym{*}  \\
             &    (32.104)         &     (5.608)         &     (4.525)         &     (4.526)         &    (33.254)         &     (7.085)         &     (6.343)         &     (6.357)         \\
@@ -38,9 +37,9 @@ Observations&   8,268,839&   8,268,839&   8,268,839&   8,268,839&   8,268,839&  
 N Assembly Constituencies&         695&         695&         695&         695&         695&         695&         695&         695\\
 Grid $\times$ Cohort FE&           N&           Y&           Y&           Y&           N&           Y&           Y&           Y\\
 Relative Time $\times$ Cohort FE&           N&           N&           Y&           Y&           N&           N&           Y&           Y\\
-Province Trend $\times$ Cohort FE&           N&           N&           N&           Y&           N&           N&           N&           Y\\
+Province Trend $\times$ Cohort&           N&           N&           N&           Y&           N&           N&           N&           Y\\
 Mean DV     &     105.231&     105.231&     105.231&     105.231&     105.231&     105.231&     105.231&     105.231\\
-Mean DV2 (Down$>$Up=1)&            &            &            &            &     106.124&     106.124&     106.124&     106.124\\
+Mean DV (Down$>$Up=1)&            &            &            &            &     106.124&     106.124&     106.124&     106.124\\
 \hline
 \end{tabular}
 }

@@ -96,9 +96,23 @@ case "${SCRIPT}" in
       --root "${REPLICATION_ROOT}" --output-root "${REPOSITORY_ROOT}" \
       --sample "${SAMPLE}" "${FIGURES_OPT[@]}"
     ;;
+  generate_rice_map.py)
+    "${PYTHON_BIN}" "${REPLICATION_CODE}/python/${SCRIPT}" \
+      --root "${REPLICATION_ROOT}" --output-root "${REPOSITORY_ROOT}" \
+      "${FIGURES_OPT[@]}"
+    ;;
+  generate_switch_map.py)
+    "${PYTHON_BIN}" "${REPLICATION_CODE}/python/${SCRIPT}" \
+      --root "${REPLICATION_ROOT}" --output-root "${REPOSITORY_ROOT}" \
+      --sample "${SAMPLE}" "${FIGURES_OPT[@]}"
+    ;;
   generate_protest_figures.py)
     "${PYTHON_BIN}" "${REPLICATION_CODE}/python/${SCRIPT}" \
       --root "${REPLICATION_ROOT}" --output-root "${REPOSITORY_ROOT}"
+    ;;
+  generate_protest_figures_protest2)
+    "${PYTHON_BIN}" "${REPLICATION_CODE}/python/generate_protest_figures.py" \
+      --root "${REPLICATION_ROOT}" --output-root "${REPOSITORY_ROOT}" --protest2
     ;;
   audit_main_outputs.py)
     "${PYTHON_BIN}" "${REPLICATION_CODE}/python/${SCRIPT}" \

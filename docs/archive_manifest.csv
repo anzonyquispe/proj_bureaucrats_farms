@@ -3202,6 +3202,7 @@ code/_stacked_downup_replication/_app_mech_cb_docs.py,keep,"crop-burning governm
 code/_stacked_downup_replication/_app_mech_merge.do,keep,"builds action_final_merged_kw.dta (Air Act court cases, electoral variables, protests), the AC-month input of the mechanism tables B.8-B.11"
 code/_stacked_downup_replication/_app_mech_tables.do,keep,"estimates and descriptives of Tables B.8-B.11 (tab:disha_descriptive, tab:mechanism_count, tab:mechanism, tab:app_courts_leads)"
 code/_stacked_downup_replication/_app_mech_tables.py,keep,writes the .tex of Tables B.8-B.11 from tables/mech_results.csv and tables/mech_descriptives.csv
+code/_stacked_downup_replication/_app_switch_map_table.do,keep,grid switch counts for Figure B.3 (treatment_switches_map.png)
 code/_stacked_downup_replication/_apply_analysis_subsample.do,keep,estimation feeding a used table/figure (or read by _generate_all_tables.do)
 code/_stacked_downup_replication/_compare_protest2.do,keep,estimation feeding a used table/figure (or read by _generate_all_tables.do)
 code/_stacked_downup_replication/_disha_fragmentation.do,keep,main DISHA table (tab:mechanism) and its ENP and ruling-coalition share interactions with AC x month-year and district x month-year clustering requested by the team (not yet in main.tex)
@@ -4196,7 +4197,9 @@ code/_stacked_downup_replication/python/generate_descriptive_tables_duckdb.py,ke
 code/_stacked_downup_replication/python/generate_design_maps.py,keep,figure/table generator used in paper or talks
 code/_stacked_downup_replication/python/generate_event_time_histogram.py,keep,figure/table generator used in paper or talks
 code/_stacked_downup_replication/python/generate_protest_figures.py,keep,figure/table generator used in paper or talks
-code/_stacked_downup_replication/python/generate_treatment_variation_gif.py,archive,code not contributing to a used output
+code/_stacked_downup_replication/python/generate_rice_map.py,keep,draws Figure B.2 (rices_grids_150dpi_q75.pdf)
+code/_stacked_downup_replication/python/generate_switch_map.py,keep,draws Figure B.3 (treatment_switches_map.png)
+code/_stacked_downup_replication/python/generate_treatment_variation_gif.py,keep,animated map linked in the Figure 2 note of main.tex (treatment_variation_2012_2022.gif)
 code/_stacked_downup_replication/python/requirements.txt,keep,pipeline docs
 code/_stacked_downup_replication/recover_outputs_to_repo.sbatch.o1333913,archive,log / scratch / OS file
 code/_stacked_downup_replication/run_abovemedian_postprocessing.ps1,archive,code not contributing to a used output
@@ -4539,7 +4542,7 @@ figures/12_tweets_outcome8_aqr.ster,archive,figure not used in main.tex / talks
 figures/12_tweets_outcome9_aqr.ster,archive,figure not used in main.tex / talks
 figures/12_tweets_outcome_fe13_newver.ster,archive,figure not used in main.tex / talks
 figures/12_tweets_outcomes_sel_fe13.ster,archive,figure not used in main.tex / talks
-figures/5km_plot_protest2.png,keep,protest2 version of Figure 4 panel A
+figures/5km_plot_protest2.png,keep,Figure C.2a of main.tex (generate_protest_figures.py --protest2)
 figures/8_polisc_char_rice_mods_did_nullzero.ster,archive,figure not used in main.tex / talks
 figures/8_polisc_char_rice_mods_did_nullzero_ver2.ster,archive,figure not used in main.tex / talks
 figures/8_polisc_char_rice_mods_did_spec17.ster,archive,figure not used in main.tex / talks
@@ -6557,6 +6560,7 @@ figures/_archive/self_prof_stateTrend_inst.jpeg,archive,output / report not used
 figures/_archive/stack_protest_event.png,archive,output / report not used in main.tex / talks
 figures/_archive/stack_protest_event_punjba_haryana.png,archive,output / report not used in main.tex / talks
 figures/_main_4_protest_5km_fe12_did_downup.ster,archive,figure not used in main.tex / talks
+figures/acs_grids_radius12km.png,keep,Figure B.5 of main.tex (generate_design_maps.py)
 figures/ar0_all.ster,archive,figure not used in main.tex / talks
 figures/ar0_own.ster,archive,figure not used in main.tex / talks
 figures/ar1_all.ster,archive,figure not used in main.tex / talks
@@ -6587,6 +6591,7 @@ figures/cc_true_own.ster,archive,figure not used in main.tex / talks
 figures/downup_analysis_middle10andcontrol.ster,archive,figure not used in main.tex / talks
 figures/downup_analysis_middle5andcontrol.ster,archive,figure not used in main.tex / talks
 figures/downup_evst_hm_int.ster,archive,figure not used in main.tex / talks
+figures/downup_evtime_hist_new.png,keep,Figure B.4 of main.tex (generate_event_time_histogram.py)
 figures/em_mixed_all.ster,archive,figure not used in main.tex / talks
 figures/em_mixed_own.ster,archive,figure not used in main.tex / talks
 figures/em_negative_all.ster,archive,figure not used in main.tex / talks
@@ -7973,6 +7978,8 @@ figures/ff_rhetorical_all.ster,archive,figure not used in main.tex / talks
 figures/ff_rhetorical_own.ster,archive,figure not used in main.tex / talks
 figures/ff_victim_all.ster,archive,figure not used in main.tex / talks
 figures/ff_victim_own.ster,archive,figure not used in main.tex / talks
+figures/map_grids.png,keep,Figure 2 panel A of main.tex (generate_design_maps.py)
+figures/march2013_plot.png,keep,Figure 2 panel C of main.tex (generate_design_maps.py)
 figures/mix_agriculture_all.ster,archive,figure not used in main.tex / talks
 figures/mix_agriculture_own.ster,archive,figure not used in main.tex / talks
 figures/mix_development_all.ster,archive,figure not used in main.tex / talks
@@ -8104,6 +8111,10 @@ figures/neu_unclear_all.ster,archive,figure not used in main.tex / talks
 figures/neu_unclear_own.ster,archive,figure not used in main.tex / talks
 figures/neu_welfare_all.ster,archive,figure not used in main.tex / talks
 figures/neu_welfare_own.ster,archive,figure not used in main.tex / talks
+figures/october2013_plot.png,keep,Figure 2 panel C of main.tex (generate_design_maps.py)
+figures/panel_A_downwind.png,keep,"Figure 2 panel B of main.tex, 2010 population (generate_design_maps.py)"
+figures/panel_B_downwind.png,keep,"Figure 2 panel B of main.tex, 2010 population (generate_design_maps.py)"
+figures/panel_C_upwind.png,keep,"Figure 2 panel B of main.tex, 2010 population (generate_design_maps.py)"
 figures/panelview_downup_ac_pop.png,archive,figure not used in main.tex / talks
 figures/panelview_self_profession.png,keep,figure used in main.tex / talks
 figures/pos_agriculture_all.ster,archive,figure not used in main.tex / talks
@@ -8342,6 +8353,7 @@ figures/rh_tribute_ceremony_all.ster,archive,figure not used in main.tex / talks
 figures/rh_tribute_ceremony_own.ster,archive,figure not used in main.tex / talks
 figures/rh_unclear_all.ster,archive,figure not used in main.tex / talks
 figures/rh_unclear_own.ster,archive,figure not used in main.tex / talks
+figures/rices_grids_150dpi_q75.pdf,keep,Figure B.2 of main.tex (generate_rice_map.py)
 figures/sf_neutral_all.ster,archive,figure not used in main.tex / talks
 figures/sf_neutral_own.ster,archive,figure not used in main.tex / talks
 figures/sf_not_applicable_all.ster,archive,figure not used in main.tex / talks
@@ -8382,6 +8394,9 @@ figures/stacked_event_study_pop_5pre_rural_riceP_ori.png,keep,figure used in mai
 figures/stacked_event_study_pop_5pre_rural_riceP_rot_honest1.png,archive,figure not used in main.tex / talks
 figures/stacked_event_study_pop_5pre_rural_riceP_rot_honest2.png,archive,figure not used in main.tex / talks
 figures/stacked_event_study_pop_5pre_rural_riceP_rotated.png,keep,figure used in main.tex / talks
+figures/stacked_event_study_pop_m5_p6_omit0_rural_1_ori.png,keep,Figure 3 of main.tex (plotting_event_studies.R case final_stacked_population_figure3)
+figures/treatment_switches_map.png,keep,Figure B.3 of main.tex (generate_switch_map.py)
+figures/treatment_variation_2012_2022.gif,keep,animation linked in the Figure 2 note of main.tex (generate_treatment_variation_gif.py)
 figures/tw_agriculture_all.ster,archive,figure not used in main.tex / talks
 figures/tw_agriculture_own.ster,archive,figure not used in main.tex / talks
 figures/tw_development_all.ster,archive,figure not used in main.tex / talks

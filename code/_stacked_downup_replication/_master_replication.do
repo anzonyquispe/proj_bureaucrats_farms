@@ -100,6 +100,8 @@ global fe_list "1"
 do "${code}/app_main_descriptive.do"
 do "${code}/app_5km_descriptive.do"
 do "${code}/app_polischar_descriptive.do"
+* Figure B.3 input; python/generate_switch_map.py draws the map.
+do "${code}/_app_switch_map_table.do"
 
 ********************************************************************************
 * 3. Main-stack event studies over relative months -5 through 6, omitting 0

@@ -174,37 +174,47 @@ with:
 
 ```bash
 /groups/sgulzar/india_forest_land/downup_geo/bin/python -c \
-  "import geopandas, matplotlib, numpy, pandas, pyarrow, scipy; print('OK')"
+  "import geopandas, mapclassify, matplotlib, numpy, pandas, PIL, pyarrow, scipy; print('OK')"
 ```
 
-## Active `main.tex` coverage audit
+## Maps and design figures
 
-`python/audit_main_outputs.py` parses only active LaTeX. It excludes percent
-comments, `comment` environments, `\iffalse` blocks, and everything after the
-first active `\end{document}`. The current audit finds 52 unique active table
-or figure references:
+These jobs run only in the full run (no `SAMPLE=_sample`, no subsample). Each
+script reads `REPLICATION_ROOT/data_output/intermediate`, and reads
+`data/input` from the parent of `REPLICATION_ROOT` (`--shared-root` overrides
+it). On the cluster, use the group root
+`REPLICATION_ROOT=/groups/sgulzar/sa_fires/proj_bureaucrats_farms`: it holds
+every intermediate below, and `/groups/sgulzar/sa_fires/data/input` holds the
+ACLED, admin, AC-boundary, and MapSPAM inputs.
 
-- 43 map to generators in this directory;
-- 4 are supplied static assets (`cnn.png`, the farmer-protest photograph,
-  `myneta_example2.png`, and the compressed rice-grid PDF);
-- 5 active tables have no located generating code.
+| Paper output | Job (`ONLY=`) | Script | Inputs beyond the master panel |
+|---|---|---|---|
+| Fig. 2 panels A (grid map), B (treatment examples), C (March/October 2013); Fig. B.5 | `design_maps` | `python/generate_design_maps.py` | `1-grid-generation.shp`, `_0_2_3_ACs_right_shapefile.shp`, `0_master_merge_data_gen.csv`, `ac_boundaries/Constituencies_Boundaries_Post_2008.shp`; panel B also `_0_2_2_final_ac_rural_clean_from_finalver15_only_polygon.shp`, `small_grid_population_2010.parquet`, `fire.png` |
+| Fig. 2 note (linked GIF) | `treatment_gif` | `python/generate_treatment_variation_gif.py` | `1-grid-generation.shp`, `0_master_merge_data_gen.csv` |
+| Fig. B.2 | `rice_map` | `python/generate_rice_map.py` | MapSPAM 2010 `spam2010V2r0_global_P_TA` (CSV or DBF release) |
+| Fig. B.3 | `switch_map_table`, then `switch_map` | `_app_switch_map_table.do`, `python/generate_switch_map.py` | `ghs_grid_classification_2000.dta`; the do-file writes `switch_map_grid.csv` |
+| Fig. B.1 | `descriptive_figures` | `python/generate_descriptive_figures.py` | -- |
+| Fig. B.4 | `event_hist` | `python/generate_event_time_histogram.py` | `combined_dt_pop.csv` (the regressions' panel); writes its counts to `rtime_abs_nobs_rebuilt*.csv` in the intermediate folder |
+| Fig. 4a, C.1 | `protest_figures` | `python/generate_protest_figures.py` | ACLED India CSV, `IND_adm1.shp`, `8_grids_ac_pr_5km.csv` |
+| Fig. C.2a | `protest2_map` | `python/generate_protest_figures.py --protest2` | `8_grids_ac_pr2_5km.csv` |
 
-Those five unresolved tables are:
+The three panel-B examples split AC 912 along a line through a fire grid and
+sum the 2010 population of each grid by the share of its area on each side.
+Figure B.3 and the GIF cover September 2012 to August 2022.
 
-```text
-tables/action_final5
-tables/action_final6
-tables/action_final7
-tables/action_final8
-tables/action_final_additional_disha
+To rerun only the figures:
+
+```bash
+SGE_QUEUE=long ONLY="design_maps treatment_gif rice_map event_hist switch_map_table switch_map protest_figures protest2_map" \
+  REPLICATION_ROOT=/groups/sgulzar/sa_fires/proj_bureaucrats_farms \
+  REPLICATION_CODE=$PWD bash sbatch/submit_all.sh
 ```
 
-Their references are at `main.tex` lines 587, 603, 619, 635, and 2031. No
-corresponding dofile/R/Python generator was found in this directory, in
-`code/_replication_rural_acpop`, or in the repository history inspected during
-the audit. They appear to be the DISHA/eCourts/electoral-action tables. The
-strict final audit therefore exits nonzero until their original analysis code
-and inputs are added; it does not create placeholders or count them as covered.
+`design_maps` draws every map it can and exits nonzero at the end, listing the
+maps that failed and why.
 
-See `OUTPUT_GAPS.md` for the concise report and `output_manifest.csv` for every
-active reference, its exact `main.tex` line, and its generator.
+## Paper outputs without a generator
+
+`docs/external_outputs.md` lists the photos, screenshots, and other files that
+the paper and talks use but no script here produces. The Gemini-classified
+protest table (Table C.1) comes from an LLM batch run and is not reproduced.

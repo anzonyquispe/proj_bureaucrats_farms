@@ -202,6 +202,22 @@ if [[ "${SAMPLE}" != "_sample" && "${ANALYSIS_SUBSAMPLE}" == "all" ]]; then
     generate_descriptive_figures.py "${REPLICATION_ROOT}" "${REPLICATION_CODE}" "${SAMPLE}" "${RURAL_VAR}")
   protest_fig_job=$(submit_job protest_figures sbatch/run_python.sbatch "" 1 \
     generate_protest_figures.py "${REPLICATION_ROOT}" "${REPLICATION_CODE}" "${SAMPLE}" "${RURAL_VAR}")
+  # Figure C.2a: the same map on the Gemini-based protest2 grids.
+  protest2_map_job=$(submit_job protest2_map sbatch/run_python.sbatch "" 1 \
+    generate_protest_figures_protest2 "${REPLICATION_ROOT}" "${REPLICATION_CODE}" "${SAMPLE}" "${RURAL_VAR}")
+  # Figure B.2: MapSPAM rice production; needs mapclassify in the environment.
+  rice_map_job=$(submit_job rice_map sbatch/run_python.sbatch "" 1 \
+    generate_rice_map.py "${REPLICATION_ROOT}" "${REPLICATION_CODE}" "${SAMPLE}" "${RURAL_VAR}")
+  # Figure 2 note: animated treatment map linked from the paper.
+  treatment_gif_job=$(submit_job treatment_gif sbatch/run_python.sbatch "" 1 \
+    generate_treatment_variation_gif.py "${REPLICATION_ROOT}" "${REPLICATION_CODE}" "${SAMPLE}" "${RURAL_VAR}")
+  # Figure B.4: event-time density over combined_dt_pop (also writes treated/zoom variants).
+  event_hist_job=$(submit_job event_hist sbatch/run_python.sbatch "" 1 \
+    generate_event_time_histogram.py "${REPLICATION_ROOT}" "${REPLICATION_CODE}" "${SAMPLE}" "${RURAL_VAR}")
+  # Figure B.3: grid-level switch counts (Stata), then the map.
+  switch_table_job=$(submit_stata switch_map_table _app_switch_map_table.do 1 none)
+  switch_map_job=$(submit_job switch_map sbatch/run_python.sbatch "${switch_table_job}" 1 \
+    generate_switch_map.py "${REPLICATION_ROOT}" "${REPLICATION_CODE}" "${SAMPLE}" "${RURAL_VAR}")
   # AC-level politician panel view (10% state-stratified sample); needs the R
   # packages haven and panelView.
   panelview_job=$(submit_job panelview sbatch/generate_panelview_self_profession.sbatch "" 1 \

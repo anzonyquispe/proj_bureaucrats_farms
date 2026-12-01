@@ -86,6 +86,7 @@ tables are required.
 | `app_main_descriptive.do` | Descriptive statistics from the unstacked master dataset. | `tables/descriptives_main*.tex` |
 | `app_5km_descriptive.do` | Descriptive statistics for the final same-term protest event sample. | `tables/_protest_stacked_descriptive*.tex` |
 | `app_polischar_descriptive.do` | Descriptive statistics for the final politician by-province event sample. | `tables/_politicians_stacked_descriptive*.tex` |
+| `_app_switch_map_table.do` | Counts each rural grid's switches into treatment from September 2012 to August 2022, and classifies grids as never treated, always treated, or switchers. `python/generate_switch_map.py` draws Figure B.3 from it. | `data_output/intermediate/switch_map_grid*.csv` |
 | `_export_event_study_csv.do` | Reloads synchronized event-study `.ster` files and exports plot-ready CSVs. | Event-study `.csv` files in `tables/` |
 | `_generate_all_tables.do` | Reloads `.ster` files and renders the main and appendix LaTeX regression tables. | `.tex` files in `tables/` |
 | `_generate_interaction_plots.do` | Loads the stored interaction estimates and calls `interaction_graph.ado`. | Interaction PDFs in `figures/` |
@@ -99,7 +100,8 @@ tables are required.
 
 The active cluster pipeline additionally invokes Python and R scripts for maps,
 descriptive figures, and event-study plotting. Those are not `.do` files and
-are therefore outside this inventory.
+are therefore outside this inventory; `README.md` (Maps and design figures)
+lists them.
 
 ## Exploratory analyses
 

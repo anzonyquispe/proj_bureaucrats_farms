@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Generate the three active protest-design figures referenced by main.tex."""
+"""Generate the three active protest-design figures referenced by main.tex.
+
+With --protest2, write only the protest map on the Gemini-based protest2 grids
+(5km_plot_protest2.png, Figure C.2a)."""
 
 from __future__ import annotations
 
@@ -20,6 +23,11 @@ def parse_args() -> argparse.Namespace:
         "--shared-root",
         type=Path,
         help="sa_fires root containing data/input (defaults to root parent)",
+    )
+    parser.add_argument(
+        "--protest2",
+        action="store_true",
+        help="Map the Gemini-based protest2 grids (5km_plot_protest2.png, Figure C.2a) only",
     )
     return parser.parse_args()
 
@@ -45,7 +53,9 @@ def main() -> None:
     # Reproduce the paper's map from grid_5km_plot.ipynb: the protest grid keeps
     # the shapefile-truncated id name, holds one row per grid (its largest
     # protest_place) and joins explicitly on the grid id.
-    protest_grid = pd.read_csv(require(intermediate / "8_grids_ac_pr_5km.csv"))
+    grid_file = "8_grids_ac_pr2_5km.csv" if options.protest2 else "8_grids_ac_pr_5km.csv"
+    map_name = "5km_plot_protest2.png" if options.protest2 else "5km_plot.png"
+    protest_grid = pd.read_csv(require(intermediate / grid_file))
     if "unq_s__" in protest_grid:
         protest_grid = protest_grid.rename(columns={"unq_s__": "unique_small_grid_id"})
     protest_grid = protest_grid.groupby("unique_small_grid_id", as_index=False)["protest_place"].max()
@@ -79,8 +89,11 @@ def main() -> None:
         frameon=False,
     )
     ax.axis("off")
-    fig.savefig(figures / "5km_plot.png", dpi=300, bbox_inches="tight")
+    fig.savefig(figures / map_name, dpi=300, bbox_inches="tight")
     plt.close(fig)
+    if options.protest2:
+        print(f"Generated {map_name}")
+        return
 
     protests = pd.read_csv(
         require(shared / "data" / "input" / "acled" / "2000-01-01-2025-05-13-South_Asia-India.csv"),

@@ -24,7 +24,7 @@ Filters follow _replication_package/density_figures.ipynb:
 Treated twin
 ------------
 Each figure is produced twice in a single streaming pass: once over the whole
-sample and once over treated units alone (treat == 1). Reading the 5 GB panel
+sample and once over treated units alone (treat == 1). Reading the 10 GB panel
 twice to get the second one would be the obvious waste, so both counters are
 accumulated side by side. The treated series is the one that says how much
 identifying variation sits at each event time; the pooled series is dominated
@@ -68,8 +68,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--stacked",
         type=Path,
-        help="Override the panel; defaults to INTERMEDIATE/combined_dt_pop<sample>.dta "
-        "falling back to the .csv.",
+        help="Override the panel; defaults to INTERMEDIATE/combined_dt_pop<sample>.csv "
+        "(the file the regressions read), then the .dta.",
     )
     parser.add_argument(
         "--figures-dir",
@@ -96,26 +96,22 @@ def require(path: Path) -> Path:
     return path
 
 
-def resolve_stacked(
-    intermediate: Path, sample: str, override: Path | None
-) -> tuple[Path, Path | None]:
-    """The panel to read, and a same-content file to fall back to.
+def resolve_stacked(intermediate: Path, sample: str, override: Path | None) -> Path:
+    """The .csv, the file the regressions import; the .dta only if it is missing.
 
-    The .dta is preferred because it is the smaller of the two, but the copy on
-    the cluster raises "buffer is smaller than requested size" partway through
-    a chunked read while the Dropbox copy of the same panel reads cleanly end
-    to end. The two differ in size, so one of them is written differently or is
-    truncated. Rather than guess which, the reader retries on the .csv.
+    The Jul 31 combined_dt_pop.dta is an older stack (28.2M rows in [-5, 6] vs
+    36.9M; the paper's N is 36.76M), and the cluster copy is truncated.
     """
 
     if override:
-        return require(override), None
+        return require(override)
     stata = intermediate / f"combined_dt_pop{sample}.dta"
     comma = intermediate / f"combined_dt_pop{sample}.csv"
-    if stata.exists():
-        return stata, (comma if comma.exists() else None)
     if comma.exists():
-        return comma, None
+        return comma
+    if stata.exists():
+        print(f"WARNING: {comma.name} not found; reading {stata.name}, which may be an older stack.")
+        return stata
     raise FileNotFoundError(
         "combined_dt_pop was not found as .dta or .csv in " + str(intermediate)
     )
@@ -135,7 +131,7 @@ def panel_columns(path: Path) -> list[str]:
 
 
 def preflight(intermediate: Path, stacked: Path) -> None:
-    """Name every missing input before reading five gigabytes of panel.
+    """Name every missing input before reading ten gigabytes of panel.
 
     Without this the job dies in under a minute with a bare FileNotFoundError
     or a KeyError from deep inside the Stata reader, which says nothing about
@@ -319,32 +315,12 @@ def main() -> None:
     figures = options.figures_dir or (options.output_root / "figures")
     figures.mkdir(parents=True, exist_ok=True)
 
-    stacked, fallback = resolve_stacked(
-        intermediate, options.sample, options.stacked
-    )
+    stacked = resolve_stacked(intermediate, options.sample, options.stacked)
     print("Inputs:")
     preflight(intermediate, stacked)
 
     rural, straddling = grid_filters(intermediate)
-    try:
-        everyone, treated = collapse(
-            stacked, rural, straddling, options.chunk_rows
-        )
-    except ValueError as error:
-        if fallback is None:
-            raise
-        # A partial chunked read would quietly drop observations and shrink the
-        # tails, which is exactly what this figure is about, so the run starts
-        # over on the other copy rather than keeping what it got.
-        print(
-            f"\n{stacked.name} failed mid-read ({error}); retrying on "
-            f"{fallback.name}.",
-            flush=True,
-        )
-        preflight(intermediate, fallback)
-        everyone, treated = collapse(
-            fallback, rural, straddling, options.chunk_rows
-        )
+    everyone, treated = collapse(stacked, rural, straddling, options.chunk_rows)
 
     describe(everyone, "All units")
     describe(treated, "Treated units")

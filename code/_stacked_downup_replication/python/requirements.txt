@@ -5,3 +5,5 @@ geopandas>=0.14
 pyogrio>=0.7
 pyarrow>=14
 scipy>=1.11
+mapclassify>=2.5
+pillow>=10
