@@ -59,7 +59,7 @@ def body(head, coef_rows, stats, fe_rows, n):
                       r"\bottomrule", r"\end{tabular}", r"}"]) + "\n"
 
 
-# B.10: documents (most / only about crop burning) and court cases, month and quarter
+# B.10: documents (mostly / only about crop burning) and court cases, month and quarter
 A = [get("B10", c) for c in ["c1", "c2", "c3", "c4", "c5", "c6"]]
 headA = [
     r"            &\multicolumn{4}{c}{\textbf{Government documents}}&\multicolumn{2}{c}{\textbf{Court Data}}\\"
@@ -67,7 +67,7 @@ headA = [
     r"            &\multicolumn{2}{c}{\textbf{Month}}&\multicolumn{2}{c}{\textbf{Quarter}}&" + mc(r"\textbf{Month}") + "&"
     + mc(r"\textbf{Quarter}") + r"\\\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-6}\cmidrule(lr){7-7}",
     "            &" + "&".join(mc(f"({i})") for i in range(1, 7)) + r"\\",
-    "            &" + "&".join(mc(s) for s in [bf2("Most about", "crop burning"), bf2("Only about", "crop burning")] * 2)
+    "            &" + "&".join(mc(s) for s in [bf2("Mostly about", "crop burning"), bf2("Only about", "crop burning")] * 2)
     + "&" + mc(r"\textbf{Cases}", 2) + r"\\"]
 feA = [r"AC FE       &Y&Y&Y&Y&Y&Y\\", r"Month-Year FE&Y&Y&N&N&Y&N\\", r"Quarter-Year FE&N&N&Y&Y&N&Y\\"]
 tabA = body(headA, coef("Exposure    ", A), A, feA, 6)
