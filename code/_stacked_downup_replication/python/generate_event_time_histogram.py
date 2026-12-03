@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Event-time density histograms over the stacked population panel.
+"""Event-time histograms (observation counts) over the stacked population panel.
 
 This rebuilds the appendix figure that main_v2.tex and main_v3.tex include as
 downup_evtime_hist_new.png, which until now existed only in
@@ -12,7 +12,7 @@ What is counted
 ---------------
 One row of combined_dt_pop is a grid x month x COHORT, so a grid-month that
 falls inside several cohort windows is counted once per cohort. That is what
-makes this a stacked density rather than a raw panel count, and it is the point
+makes this a stacked count rather than a raw panel count, and it is the point
 of the figure: it shows how much weight each event time actually carries.
 
 Filters follow _replication_package/density_figures.ipynb:
@@ -57,7 +57,8 @@ PLOT_STYLE = {
     "ytick.direction": "out",
 }
 X_LABEL = "Relative Time periods from Treatment"
-Y_LABEL = "Density of Observations per period"
+# Bars sum observations over --bin-width months, so the axis is a count.
+Y_LABEL = "Number of observations (thousands)"
 
 
 def parse_args() -> argparse.Namespace:
@@ -80,6 +81,12 @@ def parse_args() -> argparse.Namespace:
         "--stem",
         default="downup_evtime_hist_new",
         help="Figure stem. The default is the name the paper already includes.",
+    )
+    parser.add_argument(
+        "--from-counts",
+        action="store_true",
+        help="Redraw from the rtime_abs_nobs_rebuilt*.csv counts of an earlier run "
+        "instead of reading the panel.",
     )
     parser.add_argument("--window", type=int, default=50)
     parser.add_argument("--bin-width", type=int, default=5)
@@ -298,6 +305,10 @@ def plot(counts: pd.DataFrame, path: Path, bin_width: int, window: int | None) -
     print(f"  wrote {path}")
 
 
+def counts_path(intermediate: Path, suffix: str, sample: str) -> Path:
+    return intermediate / f"rtime_abs_nobs_rebuilt{suffix}{sample}.csv"
+
+
 def describe(counts: pd.DataFrame, label: str) -> None:
     if counts.empty:
         raise ValueError(f"The {label} series is empty; check the filters.")
@@ -315,12 +326,17 @@ def main() -> None:
     figures = options.figures_dir or (options.output_root / "figures")
     figures.mkdir(parents=True, exist_ok=True)
 
-    stacked = resolve_stacked(intermediate, options.sample, options.stacked)
-    print("Inputs:")
-    preflight(intermediate, stacked)
-
-    rural, straddling = grid_filters(intermediate)
-    everyone, treated = collapse(stacked, rural, straddling, options.chunk_rows)
+    if options.from_counts:
+        everyone, treated = (
+            pd.read_csv(require(counts_path(intermediate, suffix, options.sample)))
+            for suffix in ("", "_treated")
+        )
+    else:
+        stacked = resolve_stacked(intermediate, options.sample, options.stacked)
+        print("Inputs:")
+        preflight(intermediate, stacked)
+        rural, straddling = grid_filters(intermediate)
+        everyone, treated = collapse(stacked, rural, straddling, options.chunk_rows)
 
     describe(everyone, "All units")
     describe(treated, "Treated units")
@@ -330,11 +346,11 @@ def main() -> None:
         (everyone, "", "all units"),
         (treated, "_treated", "treated units"),
     ):
-        # The aggregated series behind each figure, written out so the figure
-        # can be rebuilt or audited without re-reading the panel.
-        counts_path = intermediate / f"rtime_abs_nobs_rebuilt{suffix}{options.sample}.csv"
-        counts.to_csv(counts_path, index=False)
-        print(f"{label}: wrote {counts_path}")
+        # The aggregated series behind each figure; --from-counts redraws from it.
+        if not options.from_counts:
+            path = counts_path(intermediate, suffix, options.sample)
+            counts.to_csv(path, index=False)
+            print(f"{label}: wrote {path}")
         plot(counts, figures / f"{stem}{suffix}.png", options.bin_width, None)
         plot(
             counts,

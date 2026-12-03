@@ -194,7 +194,7 @@ ACLED, admin, AC-boundary, and MapSPAM inputs.
 | Fig. B.2 | `rice_map` | `python/generate_rice_map.py` | MapSPAM 2010 `spam2010V2r0_global_P_TA` (CSV or DBF release) |
 | Fig. B.3 | `switch_map_table`, then `switch_map` | `_app_switch_map_table.do`, `python/generate_switch_map.py` | `ghs_grid_classification_2000.dta`; the do-file writes `switch_map_grid.csv` |
 | Fig. B.1 | `descriptive_figures` | `python/generate_descriptive_figures.py` | -- |
-| Fig. B.4 | `event_hist` | `python/generate_event_time_histogram.py` | `combined_dt_pop.csv` (the regressions' panel); writes its counts to `rtime_abs_nobs_rebuilt*.csv` in the intermediate folder |
+| Fig. B.4 | `event_hist` | `python/generate_event_time_histogram.py` | `combined_dt_pop.csv` (the regressions' panel); writes its counts to `rtime_abs_nobs_rebuilt*.csv` in the intermediate folder; `--from-counts` redraws from them without reading the panel |
 | Fig. 4a, C.1 | `protest_figures` | `python/generate_protest_figures.py` | ACLED India CSV, `IND_adm1.shp`, `8_grids_ac_pr_5km.csv` |
 | Fig. C.2a | `protest2_map` | `python/generate_protest_figures.py --protest2` | `8_grids_ac_pr2_5km.csv` |
 
