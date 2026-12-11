@@ -51,15 +51,15 @@ DEFAULT_MASTER = Path(
     r"\data_output\data_2012_2022_downup.dta"
 )
 DEFAULT_GRID_SHAPEFILE = Path(
-    r"C:\Users\eunic\Dropbox\sa_fires\proj_bureaucrats_farms\data_output"
+    r"C:\Users\eunic\Dropbox\sa_fires\sa_fires_politicians\data_output"
     r"\intermediate\1-grid-generation.shp"
 )
 DEFAULT_AC_SHAPEFILE = Path(
-    r"C:\Users\eunic\Dropbox\sa_fires\proj_bureaucrats_farms\data_output"
+    r"C:\Users\eunic\Dropbox\sa_fires\sa_fires_politicians\data_output"
     r"\intermediate\_0_2_3_ACs_right_shapefile.shp"
 )
 DEFAULT_OUTPUT = Path(
-    r"C:\Users\eunic\Dropbox\sa_fires\proj_bureaucrats_farms\data_output"
+    r"C:\Users\eunic\Dropbox\sa_fires\sa_fires_politicians\data_output"
     r"\intermediate\data_2012_2024_grid_ac.parquet"
 )
 

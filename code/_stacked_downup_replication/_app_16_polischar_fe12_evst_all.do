@@ -26,7 +26,7 @@ if "$root" == "" {
     global control_samples "both"
 
     global shell "/groups/sgulzar/sa_fires/proj_bureaucrats_farms"
-    global dbox  "/Users/anzony.quisperojas/Library/CloudStorage/Dropbox/sa_fires/proj_bureaucrats_farms"
+    global dbox  "/Users/anzony.quisperojas/Library/CloudStorage/Dropbox/sa_fires/sa_fires_politicians"
     global code_shell "/users/aquisper/proj_bureaucrats_farms/code/_stacked_downup_replication"
     global code_dbox  "/Users/anzony.quisperojas/Documents/GitHub/proj_bureaucrats_farms/code/_stacked_downup_replication"
 

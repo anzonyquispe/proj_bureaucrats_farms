@@ -11,7 +11,7 @@ suppressPackageStartupMessages({
 })
 
 repo <- "C:/Users/eunic/OneDrive/Documents/GitHub/proj_bureaucrats_farms"
-data_root <- "C:/Users/eunic/Dropbox/sa_fires/proj_bureaucrats_farms"
+data_root <- "C:/Users/eunic/Dropbox/sa_fires/sa_fires_politicians"
 args <- commandArgs(trailingOnly = TRUE)
 if (length(args) >= 1L && nzchar(args[[1L]])) data_root <- args[[1L]]
 if (length(args) >= 2L && nzchar(args[[2L]])) repo <- args[[2L]]

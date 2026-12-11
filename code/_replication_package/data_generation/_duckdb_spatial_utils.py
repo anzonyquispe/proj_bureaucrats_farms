@@ -24,6 +24,12 @@ def default_sa_root() -> Path:
     return CLUSTER_SA_ROOT
 
 
+def project_root(sa_root: Path) -> Path:
+    # Dropbox renamed the project folder to sa_fires_politicians; the cluster keeps the old name.
+    renamed = sa_root / "sa_fires_politicians"
+    return renamed if renamed.exists() else sa_root / "proj_bureaucrats_farms"
+
+
 def sql_string(value: str | Path) -> str:
     return "'" + str(value).replace("'", "''") + "'"
 

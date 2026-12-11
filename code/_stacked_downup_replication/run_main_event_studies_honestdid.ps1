@@ -1,6 +1,6 @@
 param(
     [string]$RepositoryRoot = "C:\Users\eunic\OneDrive\Documents\GitHub\proj_bureaucrats_farms",
-    [string]$DataRoot = "C:\Users\eunic\Dropbox\sa_fires\proj_bureaucrats_farms",
+    [string]$DataRoot = "C:\Users\eunic\Dropbox\sa_fires\sa_fires_politicians",
     [string]$StataExecutable = "C:\Program Files\Stata18\StataMP-64.exe",
     [string]$RscriptExecutable = "C:\Program Files\R\R-4.5.0\bin\Rscript.exe"
 )

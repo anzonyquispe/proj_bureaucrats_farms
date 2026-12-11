@@ -14,7 +14,7 @@ if "$root" == "" {
     global fe_list "0/3"
     global ster_suffix ""
     global shell "/groups/sgulzar/sa_fires/proj_bureaucrats_farms"
-    global dbox "C:/Users/eunic/Dropbox/sa_fires/proj_bureaucrats_farms"
+    global dbox "C:/Users/eunic/Dropbox/sa_fires/sa_fires_politicians"
     global code "/users/aquisper/proj_bureaucrats_farms/code/_stacked_downup_replication"
     if "$location" == "dbox" {
         global root "$dbox"

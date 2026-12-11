@@ -49,7 +49,8 @@ APSA_short, 20260902_PECE_APSA and 20260515_EGAP stays outside `_archived/`;
 
 Data lives **outside** the repo on a shared cluster path
 (`/groups/sgulzar/sa_fires/proj_bureaucrats_farms/data_output/...`) or a local
-Dropbox mirror; the `.do` files reference it via `${shell}` / `${dbox}` globals.
+Dropbox mirror (`Dropbox/sa_fires/sa_fires_politicians`; the cluster folder keeps
+the old name); the `.do` files reference it via `${shell}` / `${dbox}` globals.
 Intermediate datasets include `stacked_data_protest.csv`,
 `rice_moderators.dta`, and `politicians_characteristics.csv`.
 

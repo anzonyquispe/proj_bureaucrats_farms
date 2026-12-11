@@ -27,7 +27,7 @@ if "$root" == "" {
     global sample ""
 
     global shell "/groups/sgulzar/sa_fires/proj_bureaucrats_farms"
-    global dbox "C:/Users/eunic/Dropbox/sa_fires/proj_bureaucrats_farms"
+    global dbox "C:/Users/eunic/Dropbox/sa_fires/sa_fires_politicians"
     global code_shell "/users/aquisper/proj_bureaucrats_farms/code/_stacked_downup_replication"
     global code_dbox "C:/Users/eunic/OneDrive/Documents/GitHub/proj_bureaucrats_farms/code/_stacked_downup_replication"
 

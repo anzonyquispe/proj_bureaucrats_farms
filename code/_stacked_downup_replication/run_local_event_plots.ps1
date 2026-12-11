@@ -1,6 +1,6 @@
 param(
     [string]$RepositoryRoot = "C:\Users\eunic\OneDrive\Documents\GitHub\proj_bureaucrats_farms",
-    [string]$DataRoot = "C:\Users\eunic\Dropbox\sa_fires\proj_bureaucrats_farms",
+    [string]$DataRoot = "C:\Users\eunic\Dropbox\sa_fires\sa_fires_politicians",
     [string]$RscriptCommand = "Rscript",
     [string]$Families = "main,protest",
     [string]$Cases = "final_stacked_population_baseline,final_politician_fe03_baseline",

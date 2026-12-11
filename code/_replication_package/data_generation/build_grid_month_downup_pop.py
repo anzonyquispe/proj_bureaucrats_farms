@@ -22,7 +22,7 @@ CLUSTER_INTERMEDIATE = Path(
     "/groups/sgulzar/sa_fires/proj_bureaucrats_farms/data_output/intermediate"
 )
 LOCAL_INTERMEDIATE = Path(
-    r"C:\Users\eunic\Dropbox\sa_fires\proj_bureaucrats_farms"
+    r"C:\Users\eunic\Dropbox\sa_fires\sa_fires_politicians"
     r"\data_output\intermediate"
 )
 

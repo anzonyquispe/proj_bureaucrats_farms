@@ -4,7 +4,7 @@ $stata = "C:\Program Files\Stata18\StataMP-64.exe"
 $repo = "C:\Users\eunic\OneDrive\Documents\GitHub\proj_bureaucrats_farms"
 $dofile = Join-Path $repo "code\_stacked_downup_replication\run_local_sample_replication.do"
 $log = Join-Path $repo "code\_stacked_downup_replication\_master_replication_log_sample.txt"
-$intermediate = "C:\Users\eunic\Dropbox\sa_fires\proj_bureaucrats_farms\data_output\intermediate"
+$intermediate = "C:\Users\eunic\Dropbox\sa_fires\sa_fires_politicians\data_output\intermediate"
 
 if (-not (Test-Path -LiteralPath $stata)) {
     throw "Stata executable not found: $stata"

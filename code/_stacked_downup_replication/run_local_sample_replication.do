@@ -12,7 +12,7 @@ global is_rural_var "is_rural"
 global fe_list      "1/4"
 global ster_suffix  ""
 
-global root "C:/Users/eunic/Dropbox/sa_fires/proj_bureaucrats_farms"
+global root "C:/Users/eunic/Dropbox/sa_fires/sa_fires_politicians"
 global code "C:/Users/eunic/OneDrive/Documents/GitHub/proj_bureaucrats_farms/code/_stacked_downup_replication"
 
 * The cluster uses reghdfejl. The local Stata installation has reghdfe but not

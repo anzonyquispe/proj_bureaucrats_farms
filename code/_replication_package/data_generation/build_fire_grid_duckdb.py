@@ -26,6 +26,7 @@ from _duckdb_spatial_utils import (
     default_sa_root,
     load_spatial,
     prepare_outputs,
+    project_root,
     qid,
     relation_columns,
     require_columns,
@@ -35,7 +36,7 @@ from _duckdb_spatial_utils import (
 
 def defaults() -> dict[str, Path]:
     root = default_sa_root()
-    intermediate = root / "proj_bureaucrats_farms" / "data_output" / "intermediate"
+    intermediate = project_root(root) / "data_output" / "intermediate"
     return {
         "fires": root / "data" / "input" / "fires" / "1-fires20002024.csv",
         "grid": intermediate / "1-grid-generation.shp",

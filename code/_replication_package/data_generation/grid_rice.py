@@ -56,7 +56,7 @@ RICE_BAND = "spam2010V2r0_global_P_RICE_A.tif"
 # Written where the downup stages read from, not where grid_population.ipynb
 # writes; that notebook targets proj_downwind and needs a manual copy across.
 DEFAULT_OUTPUT = (
-    SA_FIRES / "proj_bureaucrats_farms" / "data_output" / "intermediate"
+    SA_FIRES / "sa_fires_politicians" / "data_output" / "intermediate"
     / "small_grid_rice_2010.parquet"
 )
 

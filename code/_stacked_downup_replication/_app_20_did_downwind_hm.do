@@ -19,7 +19,7 @@ if "$root" == "" {
     global sample ""
 
     global shell "/groups/sgulzar/sa_fires/proj_bureaucrats_farms"
-    global dbox "/Users/anzony.quisperojas/Library/CloudStorage/Dropbox/sa_fires/proj_bureaucrats_farms"
+    global dbox "/Users/anzony.quisperojas/Library/CloudStorage/Dropbox/sa_fires/sa_fires_politicians"
 
     if "$location" == "dbox" {
         global root "$dbox"
